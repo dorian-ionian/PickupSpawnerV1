@@ -33,6 +33,8 @@ struct SpawnablePickup
 
 var() config float         SpawnInterval;       // seconds between spawn attempts
 var() config int           MaxPickups;          // live pickup cap (0 = no cap)
+var() config bool          bPathnodePercentageSpawning; // if true, the cap is PathnodePercentage of the spawn points and MaxPickups is ignored
+var() config int           PathnodePercentage;  // percent of spawn points that may hold a live pickup
 var() config int           InitialPickups;      // spawned when the map starts
 var() config float         PickupLifetime;      // seconds each pickup lives (0 = forever)
 var() config bool          bUsePathNodesOnly;   // path nodes only (safest)
@@ -105,7 +107,7 @@ function Timer()
 
     PruneSpawned();
 
-    if (MaxPickups > 0 && SpawnedPickups.Length >= MaxPickups)
+    if (GetPickupCap() > 0 && SpawnedPickups.Length >= GetPickupCap())
         return;
 
     SpawnOne();
@@ -122,11 +124,11 @@ function bool Initialize()
 
     Log("ready: " $ string(SpawnNodes.Length) $ " spawn point(s), " $
         string(InitialPickups) $ " initial pickup(s), then one every " $
-        string(SpawnInterval) $ "s (cap " $ string(MaxPickups) $ ")", 'PickupSpawner');
+        string(SpawnInterval) $ "s (cap " $ string(GetPickupCap()) $ ")", 'PickupSpawner');
 
     for (i = 0; i < InitialPickups; i++)
     {
-        if (MaxPickups > 0 && SpawnedPickups.Length >= MaxPickups)
+        if (GetPickupCap() > 0 && SpawnedPickups.Length >= GetPickupCap())
             break;
 
         SpawnOne();
@@ -136,6 +138,21 @@ function bool Initialize()
         SetTimer(SpawnInterval, true);
 
     return true;
+}
+
+//-----------------------------------------------------------------------------
+// Live pickup cap. With bPathnodePercentageSpawning the cap is a percentage
+// of the spawn points (at least 1); otherwise it is MaxPickups (0 = no cap).
+//-----------------------------------------------------------------------------
+function int GetPickupCap()
+{
+    if (!bPathnodePercentageSpawning)
+        return MaxPickups;
+
+    if (SpawnNodes.Length == 0)
+        return 0;
+
+    return Max(1, SpawnNodes.Length * PathnodePercentage / 100);
 }
 
 //-----------------------------------------------------------------------------
@@ -442,7 +459,7 @@ function int SpawnNow(int Count)
 
     for (i = 0; i < Count; i++)
     {
-        if (MaxPickups > 0 && SpawnedPickups.Length >= MaxPickups)
+        if (GetPickupCap() > 0 && SpawnedPickups.Length >= GetPickupCap())
             break;
 
         if (SpawnOne() != None)
@@ -498,7 +515,7 @@ function string GetStatusString()
 {
     PruneSpawned();
 
-    return "Pickups: " $ string(SpawnedPickups.Length) $ "/" $ string(MaxPickups) $
+    return "Pickups: " $ string(SpawnedPickups.Length) $ "/" $ string(GetPickupCap()) $
            " live, " $ string(Spawnables.Length) $ " class(es), " $
            string(SpawnNodes.Length) $ " spawn point(s), every " $
            string(int(SpawnInterval)) $ "s" $
@@ -537,6 +554,8 @@ defaultproperties
     MaxPickups=25
     InitialPickups=10
     PickupLifetime=0.0
+    bPathnodePercentageSpawning=False
+    PathnodePercentage=50
     bUsePathNodesOnly=True
     bAvoidImmediateRepeat=True
     bRespawnInPlace=True
