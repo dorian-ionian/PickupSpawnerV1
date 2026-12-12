@@ -49,6 +49,7 @@ var() config bool          bAvoidImmediateRepeat;// never pick the same class tw
 var() config bool          bRespawnInPlace;     // collected pickup returns to its spot
 var() config bool          bWeaponHoarding;     // weapon pickups can be re-taken for ammo
 var() config bool          bLogSpawns;          // log every spawned pickup
+var() config bool          bFallingPickups;     // newly spawned pickups start with PHYS_Falling
 
 var() config array<PickupChance> AvailablePickups; // pickups to spawn, each with a Chance
 
@@ -388,6 +389,9 @@ function Pickup SpawnOne()
 
     LastIndex = Index;
 
+    if (bFallingPickups)
+        P.SetPhysics(PHYS_Falling);
+
     if (bWeaponHoarding)
         ApplyWeaponHoarding(P);
 
@@ -562,6 +566,7 @@ defaultproperties
     bAvoidImmediateRepeat=True
     bRespawnInPlace=True
     bWeaponHoarding=True
+    bFallingPickups=True
     bLogSpawns=False
     LastIndex=-1
 

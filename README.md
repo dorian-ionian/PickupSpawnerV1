@@ -69,6 +69,7 @@ bAvoidImmediateRepeat=True
 bRespawnInPlace=True    ; False = collected pickup relocates somewhere else
 bWeaponHoarding=True    ; players who own the weapon can re-take it for ammo
 bLogSpawns=False
+bFallingPickups=True    ; newly spawned pickups start with PHYS_Falling and settle when they land
 
 ; one line per entry: class name and its relative chance
 AvailablePickups=(PickupClassName="XPickups.MiniHealthPack",Chance=1)
