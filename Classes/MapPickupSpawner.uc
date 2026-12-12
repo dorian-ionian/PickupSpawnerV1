@@ -554,7 +554,7 @@ defaultproperties
     MaxPickups=25
     InitialPickups=10
     PickupLifetime=0.0
-    bPathnodePercentageSpawning=False
+    bPathnodePercentageSpawning=True
     PathnodePercentage=50
     bUsePathNodesOnly=True
     bAvoidImmediateRepeat=True
