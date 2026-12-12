@@ -390,7 +390,14 @@ function Pickup SpawnOne()
     LastIndex = Index;
 
     if (bFallingPickups)
+    {
         P.SetPhysics(PHYS_Falling);
+        // Level pickups replicate only bHidden changes, so clients would never
+        // see the fall. These match what Pickup.InitDroppedPickupFor sets.
+        P.bOnlyReplicateHidden = false;
+        P.bOnlyDirtyReplication = false;
+        P.NetUpdateFrequency = 8;
+    }
 
     if (bWeaponHoarding)
         ApplyWeaponHoarding(P);
