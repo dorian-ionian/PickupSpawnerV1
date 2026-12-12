@@ -22,6 +22,13 @@
 class MapPickupSpawner extends Info
     config(PickupSpawnerV1);
 
+// One config entry per pickup: "Package.Class" plus its relative chance.
+struct PickupChance
+{
+    var string PickupClassName;
+    var int Chance;
+};
+
 struct SpawnablePickup
 {
     var class<Pickup> PickupClass;
@@ -43,8 +50,7 @@ var() config bool          bRespawnInPlace;     // collected pickup returns to i
 var() config bool          bWeaponHoarding;     // weapon pickups can be re-taken for ammo
 var() config bool          bLogSpawns;          // log every spawned pickup
 
-var() config array<string> PickupClassNames;    // "Package.Class" entries
-var() config array<int>    PickupWeights;       // optional, aligned with PickupClassNames
+var() config array<PickupChance> AvailablePickups; // pickups to spawn, each with a Chance
 
 //-----------------------------------------------------------------------------
 // Runtime state
@@ -188,7 +194,7 @@ function int CollectSpawnNodes()
 }
 
 //-----------------------------------------------------------------------------
-// Builds Spawnables/TotalWeight from the configured class names.
+// Builds Spawnables/TotalWeight from AvailablePickups.
 // Invalid entries are skipped (and logged) instead of breaking the spawner.
 //-----------------------------------------------------------------------------
 function int BuildSpawnableList()
@@ -200,9 +206,9 @@ function int BuildSpawnableList()
     Spawnables.Length = 0;
     TotalWeight = 0;
 
-    for (i = 0; i < PickupClassNames.Length; i++)
+    for (i = 0; i < AvailablePickups.Length; i++)
     {
-        S = TrimStr(PickupClassNames[i]);
+        S = TrimStr(AvailablePickups[i].PickupClassName);
         if (S == "")
             continue;
 
@@ -222,13 +228,9 @@ function int BuildSpawnableList()
             continue;
         }
 
-        Weight = 1;
-        if (i < PickupWeights.Length)
-        {
-            Weight = PickupWeights[i];
-            if (Weight < 0)
-                Weight = 0;
-        }
+        Weight = AvailablePickups[i].Chance;
+        if (Weight < 0)
+            Weight = 0;
 
         Spawnables.Length = Spawnables.Length + 1;
         Spawnables[Spawnables.Length - 1].PickupClass = PC;
@@ -564,8 +566,8 @@ defaultproperties
     LastIndex=-1
 
     // Used only when no ini file is present. The shipped ini repeats these.
-    PickupClassNames(0)="XPickups.MiniHealthPack"
-    PickupClassNames(1)="XPickups.HealthPack"
-    PickupClassNames(2)="XPickups.ShieldPack"
-    PickupClassNames(3)="XPickups.AdrenalinePickup"
+    AvailablePickups(0)=(PickupClassName="XPickups.MiniHealthPack",Chance=1)
+    AvailablePickups(1)=(PickupClassName="XPickups.HealthPack",Chance=1)
+    AvailablePickups(2)=(PickupClassName="XPickups.ShieldPack",Chance=1)
+    AvailablePickups(3)=(PickupClassName="XPickups.AdrenalinePickup",Chance=1)
 }

@@ -59,7 +59,9 @@ bEnabled=True
 
 [PickupSpawnerV1.MapPickupSpawner]
 SpawnInterval=15.0      ; seconds between spawn attempts
-MaxPickups=25           ; live pickup cap (0 = no cap)
+MaxPickups=25           ; live pickup cap (0 = no cap), used when the percentage cap is off
+bPathnodePercentageSpawning=True ; True = cap is PathnodePercentage of the spawn points
+PathnodePercentage=50   ; percent of spawn points that may hold a live pickup
 InitialPickups=10       ; placed when the map starts
 PickupLifetime=0.0      ; seconds each pickup lives (0 = forever)
 bUsePathNodesOnly=True  ; False = every navigation point may be used
@@ -68,22 +70,22 @@ bRespawnInPlace=True    ; False = collected pickup relocates somewhere else
 bWeaponHoarding=True    ; players who own the weapon can re-take it for ammo
 bLogSpawns=False
 
-; full "Package.Class" names, one line per entry
-PickupClassNames=XPickups.MiniHealthPack
-PickupClassNames=XPickups.HealthPack
-PickupClassNames=XPickups.ShieldPack
-PickupClassNames=XPickups.AdrenalinePickup
-PickupClassNames=XPickups.UDamagePack
-PickupClassNames=XWeapons.ShockRiflePickup
-PickupClassNames=XWeapons.FlakCannonPickup
-PickupClassNames=XWeapons.MinigunPickup
+; one line per entry: class name and its relative chance
+AvailablePickups=(PickupClassName="XPickups.MiniHealthPack",Chance=1)
+AvailablePickups=(PickupClassName="XPickups.HealthPack",Chance=1)
+AvailablePickups=(PickupClassName="XPickups.ShieldPack",Chance=1)
+AvailablePickups=(PickupClassName="XPickups.AdrenalinePickup",Chance=1)
+AvailablePickups=(PickupClassName="XPickups.UDamagePack",Chance=1)
+AvailablePickups=(PickupClassName="XWeapons.ShockRiflePickup",Chance=1)
+AvailablePickups=(PickupClassName="XWeapons.FlakCannonPickup",Chance=1)
+AvailablePickups=(PickupClassName="XWeapons.MinigunPickup",Chance=1)
 ```
 
 Notes:
 
 - Config arrays use one repeated key line per entry, not `[index]`.
-- `PickupWeights` is optional and aligned with `PickupClassNames`. If it is
-  omitted or all zero, every entry has equal odds.
+- `Chance` is relative: an entry with Chance=10 is ten times as likely as one
+  with Chance=1. If every Chance is zero, every entry has equal odds.
 - An invalid class name is skipped and logged; it never breaks the spawner.
 - If a map has no path nodes at all, the spawner falls back to every
   navigation point automatically.
